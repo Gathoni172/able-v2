@@ -1,0 +1,7 @@
+opencv-python==4.8.1.78
+mediapipe==0.10.7
+numpy==1.24.3
+flask==2.3.3
+flask-sqlalchemy==3.1.1
+openai-whisper==20231117
+gtts==2.3.2

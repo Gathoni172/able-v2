@@ -1,0 +1,639 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Poppins', 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: #120B1E;
+    min-height: 100vh;
+    color: #F0EFF5;
+}
+
+.container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 32px 24px;
+    min-height: 100vh;
+}
+
+/* ========== NAVIGATION ========== */
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 48px;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.logo-area {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.hand-icon-badge {
+    background: rgba(201, 134, 161, 0.15);
+    backdrop-filter: blur(4px);
+    width: 52px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 20px;
+    border: 1px solid rgba(201, 134, 161, 0.3);
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.2);
+}
+
+.hand-icon-badge i {
+    font-size: 1.8rem;
+    color: #C986A1;
+    filter: drop-shadow(0 0 6px rgba(201, 134, 161, 0.5));
+}
+
+.logo-text {
+    font-size: 1.8rem;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+    background: linear-gradient(135deg, #FFFFFF 0%, #D9C4E6 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.switch-mode-btn {
+    background: transparent;
+    border: 1.5px solid #C986A1;
+    color: #C986A1;
+    font-weight: 600;
+    font-size: 0.9rem;
+    padding: 10px 24px;
+    border-radius: 40px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    font-family: 'Poppins', sans-serif;
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.switch-mode-btn i {
+    font-size: 0.9rem;
+}
+
+.switch-mode-btn:hover {
+    background: rgba(201, 134, 161, 0.12);
+    border-color: #E0A5BD;
+    color: #E0A5BD;
+    box-shadow: 0 0 16px rgba(201, 134, 161, 0.3);
+    transform: translateY(-1px);
+}
+
+/* ========== ROLE SELECTION ========== */
+.role-selection {
+    display: none;
+    text-align: center;
+    animation: fadeInUp 0.5s ease;
+}
+
+.role-selection.active {
+    display: block;
+}
+
+.welcome-message {
+    margin-bottom: 48px;
+}
+
+.welcome-message h1 {
+    font-size: 3.5rem;
+    font-weight: 700;
+    background: linear-gradient(120deg, #FFFFFF, #D9BFE9);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    letter-spacing: -0.5px;
+    margin-bottom: 12px;
+}
+
+.welcome-message p {
+    font-size: 1.1rem;
+    color: #CFC8E0;
+    max-width: 550px;
+    margin: 0 auto;
+}
+
+.role-buttons {
+    display: flex;
+    gap: 40px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin: 40px 0;
+}
+
+.role-btn {
+    background: rgba(25, 18, 40, 0.8);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(201, 134, 161, 0.25);
+    border-radius: 32px;
+    padding: 40px 32px;
+    width: 340px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-align: center;
+    box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.5);
+}
+
+.role-btn:hover {
+    transform: translateY(-6px);
+    border-color: rgba(201, 134, 161, 0.6);
+    box-shadow: 0 30px 40px -15px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(201, 134, 161, 0.2);
+    background: rgba(28, 20, 48, 0.9);
+}
+
+.icon-square {
+    background: rgba(201, 134, 161, 0.12);
+    width: 90px;
+    height: 90px;
+    margin: 0 auto 20px auto;
+    border-radius: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(201, 134, 161, 0.3);
+    transition: 0.2s;
+}
+
+.icon-square i {
+    font-size: 3.2rem;
+    color: #C986A1;
+    filter: drop-shadow(0 0 8px rgba(201, 134, 161, 0.4));
+}
+
+.role-title {
+    font-size: 1.8rem;
+    font-weight: 600;
+    display: block;
+    margin-bottom: 8px;
+    color: #F5F0FF;
+}
+
+.role-desc {
+    font-size: 0.85rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #C986A1;
+    display: block;
+    margin-bottom: 16px;
+}
+
+.role-footnote {
+    font-size: 0.8rem;
+    color: #B5A9D1;
+    line-height: 1.4;
+    margin-top: 12px;
+}
+
+/* ========== MODE CONTAINERS ========== */
+.mode-container {
+    display: none;
+    background: rgba(12, 7, 22, 0.65);
+    backdrop-filter: blur(12px);
+    border-radius: 32px;
+    padding: 32px;
+    border: 1px solid rgba(201, 134, 161, 0.2);
+    box-shadow: 0 18px 35px -12px black;
+}
+
+.mode-container.active {
+    display: block;
+    animation: fadeInUp 0.4s ease;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.mode-header {
+    text-align: center;
+    margin-bottom: 40px;
+    position: relative;
+}
+
+.back-btn {
+    position: absolute;
+    left: 0;
+    top: 0;
+    background: rgba(201, 134, 161, 0.12);
+    color: #C986A1;
+    border: 1px solid rgba(201, 134, 161, 0.3);
+    padding: 8px 20px;
+    border-radius: 40px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 500;
+    transition: all 0.3s;
+    font-family: 'Poppins', sans-serif;
+}
+
+.back-btn:hover {
+    background: rgba(201, 134, 161, 0.25);
+    border-color: #C986A1;
+    transform: translateX(-2px);
+}
+
+.mode-header h2 {
+    color: #F0E9FF;
+    margin-bottom: 8px;
+    font-size: 1.8rem;
+    font-weight: 600;
+}
+
+.mode-header p {
+    color: #C986A1;
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.mode-footer {
+    text-align: center;
+    font-size: 0.7rem;
+    letter-spacing: 1px;
+    color: #917CAC;
+    margin-top: 32px;
+    padding-top: 20px;
+    border-top: 1px solid rgba(201, 134, 161, 0.15);
+}
+
+/* ========== LECTURER MODE ========== */
+.lecturer-layout {
+    display: flex;
+    gap: 32px;
+    flex-wrap: wrap;
+}
+
+.speech-card, .sign-card {
+    flex: 1;
+    background: rgba(0, 0, 0, 0.35);
+    border-radius: 28px;
+    padding: 28px;
+    backdrop-filter: blur(4px);
+    border: 1px solid rgba(201, 134, 161, 0.15);
+}
+
+.speech-card h3, .sign-card h3 {
+    color: #E5D9FF;
+    margin-bottom: 20px;
+    font-size: 1.2rem;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.speech-card h3 i, .sign-card h3 i {
+    color: #C986A1;
+}
+
+.speech-visualizer {
+    background: #0A0615;
+    border-radius: 24px;
+    padding: 32px 20px;
+    margin-bottom: 24px;
+    text-align: center;
+    border: 1px solid rgba(201, 134, 161, 0.2);
+}
+
+.recognized-text {
+    color: #F2ECFF;
+    font-size: 1rem;
+    line-height: 1.5;
+    min-height: 80px;
+}
+
+.record-btn, .stop-btn, .camera-btn {
+    background: #C986A1;
+    border: none;
+    color: #120B1E;
+    font-weight: 700;
+    padding: 14px 28px;
+    border-radius: 60px;
+    font-size: 1rem;
+    cursor: pointer;
+    width: 100%;
+    transition: all 0.2s ease;
+    font-family: 'Poppins', sans-serif;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    box-shadow: 0 6px 14px rgba(201, 134, 161, 0.3);
+}
+
+.record-btn:hover, .camera-btn:hover {
+    background: #D99BB6;
+    transform: scale(0.98);
+    box-shadow: 0 10px 20px rgba(201, 134, 161, 0.4);
+}
+
+.stop-btn {
+    background: #2A1A2F;
+    color: #F0C2D5;
+    box-shadow: none;
+    border: 1px solid rgba(201, 134, 161, 0.4);
+}
+
+.stop-btn:hover {
+    background: #3A253F;
+    transform: scale(0.98);
+}
+
+.stop-cam-btn {
+    background: #2A1A2F;
+    color: #F0C2D5;
+}
+
+.sign-display {
+    background: #0A0615;
+    border-radius: 24px;
+    padding: 24px;
+    min-height: 280px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(201, 134, 161, 0.2);
+}
+
+.sign-item {
+    text-align: center;
+    background: #1B142C;
+    border-radius: 20px;
+    padding: 12px;
+    width: 100px;
+    transition: transform 0.2s;
+}
+
+.sign-item:hover {
+    transform: translateY(-4px);
+}
+
+.sign-word-frame {
+    width: 100%;
+    min-height: 220px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+}
+
+.sign-word-label {
+    color: #F2ECFF;
+    font-size: 1.4rem;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.sign-word-images {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 14px;
+}
+
+.sign-image {
+    width: 70px;
+    height: 70px;
+    object-fit: contain;
+    border-radius: 12px;
+}
+
+.sign-label {
+    display: block;
+    font-size: 0.7rem;
+    margin-top: 8px;
+    color: #C986A1;
+    font-weight: 500;
+}
+
+.sign-text-fallback {
+    background: linear-gradient(135deg, #C986A1 0%, #A86885 100%);
+    color: #120B1E;
+    padding: 12px 20px;
+    border-radius: 40px;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.placeholder {
+    color: #6A5A8A;
+    text-align: center;
+    padding: 40px;
+}
+
+/* ========== STUDENT MODE ========== */
+.student-layout {
+    display: flex;
+    gap: 32px;
+    flex-wrap: wrap;
+}
+
+.camera-card, .output-card {
+    flex: 1;
+    background: rgba(0, 0, 0, 0.35);
+    border-radius: 28px;
+    padding: 28px;
+    backdrop-filter: blur(4px);
+    border: 1px solid rgba(201, 134, 161, 0.15);
+}
+
+.camera-card h3, .output-card h3 {
+    color: #E5D9FF;
+    margin-bottom: 20px;
+    font-size: 1.2rem;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.camera-card h3 i, .output-card h3 i {
+    color: #C986A1;
+}
+
+.video-wrapper {
+    position: relative;
+    background: #0A0615;
+    border-radius: 24px;
+    overflow: hidden;
+    margin-bottom: 24px;
+    border: 1px solid rgba(201, 134, 161, 0.2);
+}
+
+#video {
+    width: 100%;
+    border-radius: 24px;
+    transform: scaleX(-1);
+    display: block;
+}
+
+.gesture-overlay {
+    position: absolute;
+    bottom: 16px;
+    left: 16px;
+    right: 16px;
+    background: rgba(18, 11, 30, 0.9);
+    backdrop-filter: blur(8px);
+    color: #C986A1;
+    padding: 12px 16px;
+    border-radius: 60px;
+    text-align: center;
+    font-size: 0.85rem;
+    font-weight: 600;
+    display: none;
+    border: 1px solid rgba(201, 134, 161, 0.4);
+}
+
+.camera-btn {
+    background: #C986A1;
+    margin-bottom: 0;
+}
+
+.speech-bubble {
+    background: #0A0615;
+    border-radius: 24px;
+    padding: 28px;
+    min-height: 140px;
+    margin-bottom: 20px;
+    border: 1px solid rgba(201, 134, 161, 0.2);
+}
+
+.speech-bubble p {
+    color: #F2ECFF;
+    font-size: 1rem;
+    line-height: 1.5;
+}
+
+.speak-btn {
+    background: transparent;
+    border: 2px solid #C986A1;
+    color: #C986A1;
+    font-weight: 600;
+    padding: 12px 24px;
+    border-radius: 60px;
+    width: 100%;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'Poppins', sans-serif;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.speak-btn:hover {
+    background: rgba(201, 134, 161, 0.12);
+    border-color: #E0A5BD;
+    color: #E0A5BD;
+}
+
+.footer-note {
+    text-align: center;
+    font-size: 0.7rem;
+    color: #6A5A8A;
+    letter-spacing: 1px;
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(201, 134, 161, 0.1);
+}
+
+/* ========== RESPONSIVE ========== */
+@media (max-width: 768px) {
+    .container {
+        padding: 20px 16px;
+    }
+    
+    .welcome-message h1 {
+        font-size: 2.5rem;
+    }
+    
+    .role-btn {
+        width: 100%;
+        max-width: 340px;
+        padding: 32px 24px;
+    }
+    
+    .role-buttons {
+        gap: 24px;
+    }
+    
+    .mode-container {
+        padding: 20px;
+    }
+    
+    .back-btn {
+        position: relative;
+        margin-bottom: 20px;
+        display: inline-block;
+    }
+    
+    .mode-header {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    .lecturer-layout, .student-layout {
+        flex-direction: column;
+    }
+    
+    .speech-card, .sign-card, .camera-card, .output-card {
+        padding: 20px;
+    }
+    
+    .navbar {
+        margin-bottom: 32px;
+    }
+    
+    .logo-text {
+        font-size: 1.5rem;
+    }
+    
+    .hand-icon-badge {
+        width: 44px;
+        height: 44px;
+    }
+    
+    .hand-icon-badge i {
+        font-size: 1.5rem;
+    }
+}
+
+@media (min-width: 769px) and (max-width: 1024px) {
+    .role-btn {
+        width: 300px;
+        padding: 32px 24px;
+    }
+    
+    .sign-item {
+        width: 85px;
+    }
+    
+    .sign-image {
+        width: 60px;
+        height: 60px;
+    }
+}

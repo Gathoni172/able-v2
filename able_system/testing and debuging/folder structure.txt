@@ -1,0 +1,24 @@
+able_system/
+│
+├── app.py
+├── requirements.txt
+├── run.bat
+├── style.css
+├── index.html
+├── folder structure
+├── speech_to_text.py
+├── text_to_speech.py
+├── sign_detection.py
+├── text_to_sign.py
+├── venv/
+└── data/
+    └── signs/
+        ├── hello.png
+        ├── yes.png
+        ├── no.png
+        ├── help.png
+        ├── thank.png
+        ├── sorry.png
+        ├── good.png
+        ├── bad.png
+        ├── a.png through z.png

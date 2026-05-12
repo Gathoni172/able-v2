@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Able - Sign Language Communication</title>
+    <link rel="stylesheet" href="/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700&family=Montserrat:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* Additional styles */
+        .video-wrapper { position: relative; background: #0A0615; border-radius: 24px; overflow: hidden; margin-bottom: 24px; }
+        #studentVideo, #addVideo { width: 100%; transform: scaleX(-1); display: block; }
+        .debug-canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
+        .clear-btn { background: rgba(201, 134, 161, 0.2); border: 1px solid rgba(201, 134, 161, 0.5); color: #F0C2D5; margin-left: 12px; padding: 6px 12px; border-radius: 20px; cursor: pointer; font-size: 0.8rem; }
+        .action-group { display: flex; gap: 12px; align-items: center; }
+        .current-letter-container { text-align: center; animation: fadeInLetter 0.3s ease; padding: 20px; }
+        .word-progress { text-align: center; margin-bottom: 20px; font-size: 1.1rem; color: #E5D9FF; }
+        .progress-bar-container { width: 100%; height: 4px; background: rgba(201, 134, 161, 0.2); border-radius: 4px; margin-top: 20px; overflow: hidden; }
+        .progress-bar-fill { height: 100%; background: #C986A1; width: 100%; animation: shrinkBar 1.5s linear forwards; }
+        @keyframes shrinkBar { from { width: 100%; } to { width: 0%; } }
+        .sign-image { width: 180px !important; height: 180px !important; object-fit: contain; display: block; margin: 0 auto; }
+        .current-letter-label { font-size: 2rem; font-weight: 700; color: #C986A1; margin-top: 15px; text-align: center; }
+        .saved-sign-item { display: flex; justify-content: space-between; align-items: center; background: rgba(0,0,0,0.3); padding: 10px 12px; border-radius: 12px; margin-bottom: 8px; }
+        .delete-sign-btn { background: none; border: none; color: #E0A5BD; cursor: pointer; font-size: 1.2rem; }
+        .saved-signs-list { max-height: 300px; overflow-y: auto; }
+        .top-nav { display: flex; gap: 18px; align-items: center; }
+        .top-nav a { color: #F0C2D5; text-decoration: none; font-weight: 700; font-size: 0.9rem; cursor: pointer; }
+        .auth-panel { display: flex; gap: 12px; align-items: center; }
+        .auth-user { color: #C986A1; font-size: 0.9rem; font-weight: 600; }
+        .slider-container { margin-top: 20px; margin-bottom: 20px; background: rgba(0,0,0,0.3); padding: 12px; border-radius: 20px; }
+        .slider-container label { display: block; font-size: 0.8rem; margin-bottom: 8px; color: #C986A1; }
+        input[type=range] { width: 100%; -webkit-appearance: none; appearance: none; background: #2A1A2F; height: 4px; border-radius: 2px; }
+        input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 18px; height: 18px; background: #C986A1; border-radius: 50%; cursor: pointer; }
+        input[type=range]::-moz-range-thumb { width: 18px; height: 18px; background: #C986A1; border-radius: 50%; cursor: pointer; border: none; }
+        .confidence-value { font-weight: bold; color: #E0A5BD; }
+        body:not(.logged-in) .navbar { display: none; }
+        .detection-status { margin-top: 12px; padding: 8px; border-radius: 12px; background: rgba(0,0,0,0.4); font-size: 0.85rem; text-align: center; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Navbar -->
+        <div class="navbar">
+            <div class="logo-area">
+                <div class="hand-icon-badge"><i class="fas fa-hands"></i></div>
+                <span class="logo-text">Able</span>
+            </div>
+            <nav class="top-nav" id="mainNav">
+                <a id="homeLink">Home</a>
+                <a id="interpreterLink">Interpreter</a>
+                <a id="addSignNavLink">Add Sign</a>
+                <a id="logoutNavLink">Logout</a>
+            </nav>
+            <div class="auth-panel">
+                <span id="authUser" class="auth-user"></span>
+            </div>
+        </div>
+
+        <!-- Auth Screen -->
+        <div id="authScreen" class="role-selection active">
+            <div class="welcome-message">
+                <h1>Welcome to Able</h1>
+                <p>Sign in or create an account to continue</p>
+            </div>
+            <div style="max-width: 400px; margin: 0 auto;">
+                <div id="loginForm">
+                    <input type="text" id="loginUsername" placeholder="Username" style="width:100%; padding:12px; margin:8px 0; border-radius:12px; background:#0A0615; color:white; border:1px solid rgba(201,134,161,0.35);">
+                    <input type="password" id="loginPassword" placeholder="Password" style="width:100%; padding:12px; margin:8px 0; border-radius:12px; background:#0A0615; color:white; border:1px solid rgba(201,134,161,0.35);">
+                    <button id="doLoginBtn" class="record-btn">Login</button>
+                    <p style="margin-top:16px;">Don't have an account? <button id="showSignupBtn" style="background:none; border:none; color:#C986A1; cursor:pointer;">Sign up</button></p>
+                </div>
+                <div id="signupForm" style="display:none;">
+                    <input type="text" id="signupUsername" placeholder="Username" style="width:100%; padding:12px; margin:8px 0; border-radius:12px; background:#0A0615; color:white; border:1px solid rgba(201,134,161,0.35);">
+                    <input type="password" id="signupPassword" placeholder="Password" style="width:100%; padding:12px; margin:8px 0; border-radius:12px; background:#0A0615; color:white; border:1px solid rgba(201,134,161,0.35);">
+                    <button id="doSignupBtn" class="record-btn">Sign Up</button>
+                    <p style="margin-top:16px;">Already have an account? <button id="showLoginBtn" style="background:none; border:none; color:#C986A1; cursor:pointer;">Login</button></p>
+                </div>
+                <div id="authMessage" style="color:#E0A5BD; margin-top:16px;"></div>
+            </div>
+        </div>
+
+        <!-- Role Selection -->
+        <div id="roleSelection" class="role-selection" style="display:none;">
+            <div class="welcome-message">
+                <h1>Welcome to Able</h1>
+                <p>Breaking barriers in communication. Choose your role to get started.</p>
+            </div>
+            <div class="role-buttons">
+                <button class="role-btn" data-role="lecturer">
+                    <div class="icon-square"><i class="fas fa-microphone-alt"></i></div>
+                    <span class="role-title">Lecturer</span>
+                    <span class="role-desc">Speech to Sign</span>
+                </button>
+                <button class="role-btn" data-role="student">
+                    <div class="icon-square"><i class="fas fa-camera"></i></div>
+                    <span class="role-title">Student</span>
+                    <span class="role-desc">Sign to Speech</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Lecturer Mode (unchanged) -->
+        <div id="lecturerMode" class="mode-container">
+            <div class="mode-header">
+                <button class="back-btn" data-back>← Back</button>
+                <h2>Lecturer Mode</h2>
+                <p>Speech to Sign Translation – one letter at a time</p>
+            </div>
+            <div class="lecturer-layout">
+                <div class="speech-card">
+                    <h3><i class="fas fa-microphone"></i> Speech Input</h3>
+                    <div class="speech-visualizer">
+                        <div id="recognizedText" class="recognized-text">Click Start and speak</div>
+                        <div id="wordCounter" class="word-counter"></div>
+                    </div>
+                    <div class="action-group">
+                        <button id="startSpeechBtn" class="record-btn">🎤 Start Speech</button>
+                        <button id="stopSpeechBtn" class="stop-btn" style="display:none;">⏹️ Stop</button>
+                        <button id="clearTranscriptBtn" class="clear-btn">🗑️ Clear Transcript</button>
+                    </div>
+                </div>
+                <div class="sign-card">
+                    <h3><i class="fas fa-hands"></i> Sign Output</h3>
+                    <div id="signDisplay" class="sign-display">
+                        <div class="placeholder">Sign language will appear here<br>🎬 Each letter shows one at a time</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Student Mode (updated overlay message) -->
+        <div id="studentMode" class="mode-container">
+            <div class="mode-header">
+                <button class="back-btn" data-back>← Back</button>
+                <h2>Student Mode</h2>
+                <p>Sign to Speech – Adjust accuracy with slider</p>
+            </div>
+            <div class="student-layout">
+                <div class="camera-card">
+                    <h3><i class="fas fa-camera"></i> Sign Language Input</h3>
+                    <div class="video-wrapper">
+                        <video id="studentVideo" autoplay muted playsinline></video>
+                        <canvas id="studentDebugCanvas" class="debug-canvas"></canvas>
+                        <div id="gestureOverlay" class="gesture-overlay">
+                            <span id="detectedGesture">Show a sign to camera</span>
+                        </div>
+                    </div>
+                    <button id="startCameraBtn" class="camera-btn">📷 Start Camera</button>
+                    <button id="stopCameraBtn" class="camera-btn stop-btn" style="display:none;">⏹️ Stop Camera</button>
+                    <div class="slider-container">
+                        <label>🎯 Accuracy Threshold: <span id="confidenceValue" class="confidence-value">0.70</span></label>
+                        <input type="range" id="confidenceSlider" min="0.50" max="0.95" step="0.01" value="0.70">
+                        <p style="font-size:0.7rem; margin-top:6px;">Higher = more precise but harder to trigger</p>
+                    </div>
+                </div>
+                <div class="output-card">
+                    <h3><i class="fas fa-volume-up"></i> Speech Output</h3>
+                    <div class="speech-bubble">
+                        <p id="outputText">Detected sign will appear here</p>
+                        <div id="letterBuffer" class="letter-buffer"></div>
+                    </div>
+                    <button id="speakOutputBtn" class="speak-btn">🔊 Speak (Manual)</button>
+                    <audio id="speechAudio"></audio>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add Sign Page (handedness now sent) -->
+        <div id="addSignPage" class="mode-container">
+            <div class="mode-header">
+                <button class="back-btn" data-back-add>← Back to Roles</button>
+                <h2>Add a New Sign</h2>
+                <p>Save custom hand gestures for words or letters</p>
+            </div>
+            <div class="student-layout">
+                <div class="camera-card">
+                    <h3><i class="fas fa-camera"></i> Camera</h3>
+                    <div class="video-wrapper">
+                        <video id="addVideo" autoplay muted playsinline></video>
+                        <canvas id="addDebugCanvas" class="debug-canvas"></canvas>
+                    </div>
+                    <button id="startAddCameraBtn" class="camera-btn">📷 Start Camera</button>
+                    <button id="stopAddCameraBtn" class="camera-btn stop-btn" style="display:none;">⏹️ Stop Camera</button>
+                    <div class="slider-container">
+                        <label>🎯 Accuracy Threshold: <span id="addConfidenceValue">0.70</span></label>
+                        <input type="range" id="addConfidenceSlider" min="0.50" max="0.95" step="0.01" value="0.70">
+                        <p style="font-size:0.7rem; margin-top:6px;">Lower if hand not detected</p>
+                    </div>
+                    <div style="margin-top:20px;">
+                        <input type="text" id="newSignLabel" placeholder="Label (e.g., A, B, hello)" style="width:100%; padding:12px; border-radius:12px; background:#0A0615; color:white; border:1px solid rgba(201,134,161,0.35);">
+                        <button id="saveSignBtn" class="record-btn" style="margin-top:10px;">➕ Add Sign</button>
+                    </div>
+                    <div id="addDetectionStatus" class="detection-status">Waiting for hand sign...</div>
+                </div>
+                <div class="output-card">
+                    <h3><i class="fas fa-list"></i> Your Saved Signs</h3>
+                    <div id="savedSignsList" class="saved-signs-list">
+                        <p class="placeholder">No signs added yet. Use camera to add.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ========== LECTURER MODE (unchanged) ==========
+        let currentMode = null;
+        let speechRecognition = null;
+        let shouldRestartSpeech = false;
+        let fullTranscript = "";
+        let allWords = [];
+        let nextWordIndex = 0;
+        let lastSignedWordCount = 0;
+        let isSigning = false;
+        let currentRenderId = 0;
+        const LETTER_DISPLAY_MS = 1500;
+
+        const recognizedTextSpan = document.getElementById("recognizedText");
+        const wordCounterSpanLect = document.getElementById("wordCounter");
+        const signDisplayDiv = document.getElementById("signDisplay");
+        const startSpeechBtn = document.getElementById("startSpeechBtn");
+        const stopSpeechBtn = document.getElementById("stopSpeechBtn");
+        const clearTranscriptBtn = document.getElementById("clearTranscriptBtn");
+
+        function updateLecturerUI() {
+            recognizedTextSpan.textContent = fullTranscript || "Click Start and speak";
+            wordCounterSpanLect.textContent = allWords.length ? `📝 Words: ${allWords.length}` : "";
+        }
+
+        function clearTranscript() {
+            fullTranscript = "";
+            allWords = [];
+            nextWordIndex = 0;
+            lastSignedWordCount = 0;
+            isSigning = false;
+            currentRenderId++;
+            updateLecturerUI();
+            signDisplayDiv.innerHTML = '<div class="placeholder">Transcript cleared. Start speaking again.</div>';
+        }
+
+        async function signNextWords() {
+            if (isSigning) return;
+            if (nextWordIndex >= allWords.length) {
+                if (allWords.length > 0 && nextWordIndex === lastSignedWordCount) {
+                    signDisplayDiv.innerHTML = '<div class="placeholder">✓ All current words signed. Speak more to continue.</div>';
+                    setTimeout(() => {
+                        if (nextWordIndex >= allWords.length && signDisplayDiv.innerHTML.includes("All current words signed")) {
+                            signDisplayDiv.innerHTML = '<div class="placeholder">Ready for new words<br>🎬 Speak more</div>';
+                        }
+                    }, 2000);
+                }
+                return;
+            }
+            const wordToSign = allWords[nextWordIndex];
+            if (!wordToSign) return;
+            isSigning = true;
+            await displayWordLettersOneByOne(wordToSign);
+            nextWordIndex++;
+            lastSignedWordCount = nextWordIndex;
+            isSigning = false;
+            if (nextWordIndex < allWords.length) signNextWords();
+            else {
+                if (allWords.length > 0) {
+                    signDisplayDiv.innerHTML = '<div class="placeholder">✓ All current words signed. Speak more to continue.</div>';
+                    setTimeout(() => {
+                        if (nextWordIndex >= allWords.length && signDisplayDiv.innerHTML.includes("All current words signed")) {
+                            signDisplayDiv.innerHTML = '<div class="placeholder">Ready for new words<br>🎬 Speak more</div>';
+                        }
+                    }, 2000);
+                }
+            }
+        }
+
+        async function displayWordLettersOneByOne(word) {
+            const renderId = ++currentRenderId;
+            try {
+                const res = await fetch("/text-to-sign", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ text: word }),
+                });
+                const data = await res.json();
+                if (renderId !== currentRenderId) return;
+                if (data.success && data.sequence && data.sequence.length > 0) {
+                    for (let i = 0; i < data.sequence.length; i++) {
+                        if (renderId !== currentRenderId) return;
+                        const letter = data.sequence[i];
+                        const currentIndex = i + 1;
+                        const totalLetters = data.sequence.length;
+                        signDisplayDiv.innerHTML = `
+                            <div class="current-letter-container">
+                                <div class="word-progress">${word.toUpperCase()} (${currentIndex}/${totalLetters})</div>
+                                ${letter.image ? `<img src="${letter.image}" class="sign-image" alt="${letter.text}">` : `<div class="sign-text-fallback" style="font-size: 2rem; padding: 30px;">${letter.text.toUpperCase()}</div>`}
+                                <div class="current-letter-label">${letter.text.toUpperCase()}</div>
+                                <div class="progress-bar-container"><div class="progress-bar-fill"></div></div>
+                            </div>`;
+                        await new Promise(r => setTimeout(r, LETTER_DISPLAY_MS));
+                    }
+                    if (renderId === currentRenderId) {
+                        signDisplayDiv.innerHTML = '<div class="placeholder">✓ Word complete</div>';
+                        await new Promise(r => setTimeout(r, 400));
+                    }
+                } else {
+                    signDisplayDiv.innerHTML = `<div class="current-letter-container"><div class="word-progress">${word.toUpperCase()}</div><div class="sign-text-fallback">${word}</div></div>`;
+                    await new Promise(r => setTimeout(r, LETTER_DISPLAY_MS));
+                    if (renderId === currentRenderId) signDisplayDiv.innerHTML = '<div class="placeholder">✓ Word complete</div>';
+                }
+            } catch(e) {
+                signDisplayDiv.innerHTML = `<div class="placeholder">Error for word: ${word}</div>`;
+            }
+        }
+
+        function startLiveSpeech() {
+            if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+                recognizedTextSpan.textContent = "Speech recognition not supported";
+                return;
+            }
+            stopLiveSpeech();
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            speechRecognition = new SpeechRecognition();
+            speechRecognition.continuous = true;
+            speechRecognition.interimResults = true;
+            speechRecognition.lang = "en-US";
+            shouldRestartSpeech = true;
+
+            let lastFinalTranscript = fullTranscript;
+
+            speechRecognition.onstart = () => {
+                startSpeechBtn.style.display = "none";
+                stopSpeechBtn.style.display = "block";
+            };
+
+            speechRecognition.onresult = (event) => {
+                let newFinal = "";
+                for (let i = 0; i < event.results.length; i++) {
+                    if (event.results[i].isFinal) {
+                        newFinal += event.results[i][0].transcript + " ";
+                    }
+                }
+                newFinal = newFinal.trim().toLowerCase();
+                if (newFinal && newFinal !== lastFinalTranscript) {
+                    const oldWords = allWords;
+                    const newWordsList = newFinal.match(/[a-z]+(?:'[a-z]+)?/g) || [];
+                    let overlapCount = 0;
+                    const minLen = Math.min(oldWords.length, newWordsList.length);
+                    for (let i = 0; i < minLen; i++) {
+                        if (oldWords[i] === newWordsList[i]) overlapCount++;
+                        else break;
+                    }
+                    const addedWords = newWordsList.slice(overlapCount);
+                    if (addedWords.length) {
+                        allWords.push(...addedWords);
+                        fullTranscript = newFinal;
+                        updateLecturerUI();
+                        if (!isSigning && nextWordIndex === lastSignedWordCount) {
+                            signNextWords();
+                        }
+                    }
+                    lastFinalTranscript = newFinal;
+                }
+            };
+
+            speechRecognition.onerror = (event) => {
+                if (event.error === "no-speech") return;
+                recognizedTextSpan.textContent = fullTranscript || "Error - restarting...";
+            };
+
+            speechRecognition.onend = () => {
+                if (shouldRestartSpeech && currentMode === "lecturer") {
+                    setTimeout(() => { try { speechRecognition.start(); } catch(e) {} }, 300);
+                } else {
+                    startSpeechBtn.style.display = "block";
+                    stopSpeechBtn.style.display = "none";
+                }
+            };
+            speechRecognition.start();
+        }
+
+        function stopLiveSpeech() {
+            shouldRestartSpeech = false;
+            if (speechRecognition) {
+                try { speechRecognition.stop(); } catch(e) {}
+                speechRecognition = null;
+            }
+            startSpeechBtn.style.display = "block";
+            stopSpeechBtn.style.display = "none";
+        }
+
+        // ========== STUDENT MODE (updated overlay) ==========
+        let studentVideoStream = null;
+        let studentDetectionTimer = null;
+        let studentLetterBuffer = "";
+        let studentLastLetter = "";
+        let studentLastLetterTime = 0;
+        let studentLastHandTime = 0;
+        let studentNoHandTimer = null;
+        let studentActiveAudio = null;
+        let confidenceSlider = document.getElementById("confidenceSlider");
+        let confidenceSpan = document.getElementById("confidenceValue");
+
+        if (confidenceSlider) {
+            confidenceSlider.addEventListener("input", () => {
+                confidenceSpan.textContent = confidenceSlider.value;
+            });
+        }
+
+        function drawLandmarks(canvas, landmarks, videoWidth, videoHeight) {
+            const ctx = canvas.getContext('2d');
+            canvas.width = videoWidth;
+            canvas.height = videoHeight;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            if (!landmarks || landmarks.length === 0) return;
+            ctx.fillStyle = '#C986A1';
+            for (let lm of landmarks) {
+                ctx.beginPath();
+                ctx.arc(lm.x, lm.y, 4, 0, 2 * Math.PI);
+                ctx.fill();
+                ctx.fillStyle = '#FFFFFF';
+                ctx.beginPath();
+                ctx.arc(lm.x, lm.y, 2, 0, 2 * Math.PI);
+                ctx.fill();
+                ctx.fillStyle = '#C986A1';
+            }
+            const connections = [
+                [0,1], [1,2], [2,3], [3,4], [0,5], [5,6], [6,7], [7,8],
+                [0,9], [9,10], [10,11], [11,12], [0,13], [13,14], [14,15], [15,16],
+                [0,17], [17,18], [18,19], [19,20], [5,9], [9,13], [13,17]
+            ];
+            ctx.beginPath();
+            ctx.strokeStyle = '#E0A5BD';
+            ctx.lineWidth = 2;
+            for (let conn of connections) {
+                const p1 = landmarks[conn[0]];
+                const p2 = landmarks[conn[1]];
+                if (p1 && p2) {
+                    ctx.beginPath();
+                    ctx.moveTo(p1.x, p1.y);
+                    ctx.lineTo(p2.x, p2.y);
+                    ctx.stroke();
+                }
+            }
+        }
+
+        async function startStudentCamera() {
+            try {
+                let constraints = { video: { facingMode: "user" } };
+                try {
+                    studentVideoStream = await navigator.mediaDevices.getUserMedia(constraints);
+                } catch (e) {
+                    constraints = { video: true };
+                    studentVideoStream = await navigator.mediaDevices.getUserMedia(constraints);
+                }
+                const video = document.getElementById('studentVideo');
+                video.srcObject = studentVideoStream;
+                await video.play();
+                document.getElementById('startCameraBtn').style.display = 'none';
+                document.getElementById('stopCameraBtn').style.display = 'block';
+                document.getElementById('gestureOverlay').style.display = 'block';
+                if (studentDetectionTimer) clearInterval(studentDetectionTimer);
+                studentDetectionTimer = setInterval(detectStudentSign, 400);
+            } catch(e) { 
+                alert("Camera error: " + e.message);
+                console.error(e);
+            }
+        }
+
+        function stopStudentCamera() {
+            if (studentDetectionTimer) { clearInterval(studentDetectionTimer); studentDetectionTimer = null; }
+            if (studentVideoStream) {
+                studentVideoStream.getTracks().forEach(t => t.stop());
+                studentVideoStream = null;
+            }
+            document.getElementById('startCameraBtn').style.display = 'block';
+            document.getElementById('stopCameraBtn').style.display = 'none';
+            document.getElementById('gestureOverlay').style.display = 'none';
+            const debugCanvas = document.getElementById('studentDebugCanvas');
+            const ctx = debugCanvas.getContext('2d');
+            ctx.clearRect(0, 0, debugCanvas.width, debugCanvas.height);
+            flushStudentBuffer();
+        }
+
+        async function detectStudentSign() {
+            const video = document.getElementById('studentVideo');
+            if (!video.videoWidth || !video.videoHeight) return;
+            const canvas = document.createElement('canvas');
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(video, 0, 0);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+            const threshold = parseFloat(confidenceSlider?.value || 0.7);
+            const res = await fetch('/detect-sign', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ image: dataUrl, confidence_threshold: threshold })
+            });
+            const data = await res.json();
+            if (data.success) {
+                studentLastHandTime = Date.now();
+                if (data.landmarks && data.landmarks.length > 0) {
+                    const debugCanvas = document.getElementById('studentDebugCanvas');
+                    drawLandmarks(debugCanvas, data.landmarks, video.videoWidth, video.videoHeight);
+                } else {
+                    const debugCanvas = document.getElementById('studentDebugCanvas');
+                    const dctx = debugCanvas.getContext('2d');
+                    dctx.clearRect(0, 0, debugCanvas.width, debugCanvas.height);
+                }
+                
+                if (data.detected) {
+                    if (data.gesture) {
+                        const confidence = data.confidence || 0;
+                        const confidencePercent = Math.round(confidence * 100);
+                        const gesture = data.gesture;
+                        document.getElementById('detectedGesture').innerHTML = `✋ ${gesture} (${confidencePercent}%)`;
+                        if (gesture.length === 1 && /[a-zA-Z]/.test(gesture) && confidence >= threshold) {
+                            const now = Date.now();
+                            const letter = gesture.toUpperCase();
+                            if (letter !== studentLastLetter || now - studentLastLetterTime > 800) {
+                                studentLetterBuffer += letter;
+                                studentLastLetter = letter;
+                                studentLastLetterTime = now;
+                                document.getElementById('letterBuffer').innerHTML = `Building: ${studentLetterBuffer} (${confidencePercent}%)`;
+                            }
+                            scheduleStudentFlush();
+                        } else if (gesture === "space" || gesture === "fist") {
+                            flushStudentBuffer();
+                        } else if (gesture.length > 1 && confidence >= threshold) {
+                            document.getElementById('outputText').innerHTML = gesture;
+                            textToSpeechStudent(gesture);
+                        }
+                    } else {
+                        // Hand detected but no gesture matched
+                        document.getElementById('detectedGesture').innerHTML = "✋ Hand detected (unknown sign)";
+                        maybeFlushStudent();
+                    }
+                } else {
+                    document.getElementById('detectedGesture').innerHTML = "No hand detected";
+                    maybeFlushStudent();
+                }
+
+                if (data.word_completed && data.word_completed !== "") {
+                    textToSpeechStudent(data.word_completed);
+                    document.getElementById('outputText').innerHTML = data.word_completed;
+                }
+                if (data.letter_buffer) {
+                    document.getElementById('letterBuffer').innerHTML = `Building: ${data.letter_buffer.join('').toUpperCase()}`;
+                    studentLetterBuffer = data.letter_buffer.join('');
+                }
+            }
+        }
+
+        function scheduleStudentFlush() {
+            if (studentNoHandTimer) clearTimeout(studentNoHandTimer);
+            studentNoHandTimer = setTimeout(() => {
+                if (Date.now() - studentLastHandTime >= 1000) flushStudentBuffer();
+            }, 1100);
+        }
+
+        function maybeFlushStudent() {
+            if (Date.now() - studentLastHandTime >= 1000) flushStudentBuffer();
+        }
+
+        function flushStudentBuffer() {
+            if (studentNoHandTimer) clearTimeout(studentNoHandTimer);
+            if (studentLetterBuffer) {
+                const word = studentLetterBuffer.toLowerCase();
+                studentLetterBuffer = "";
+                studentLastLetter = "";
+                document.getElementById('letterBuffer').innerHTML = "";
+                document.getElementById('outputText').innerHTML = word;
+                textToSpeechStudent(word);
+            }
+        }
+
+        async function textToSpeechStudent(text) {
+            if (!text) return;
+            try {
+                const res = await fetch("/text-to-speech", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ text })
+                });
+                const data = await res.json();
+                if (data.success && data.audio_url) {
+                    if (studentActiveAudio) studentActiveAudio.pause();
+                    studentActiveAudio = new Audio(data.audio_url);
+                    studentActiveAudio.play();
+                }
+            } catch(e) { console.error(e); }
+        }
+
+        // ========== AUTHENTICATION & ADD SIGN (with handedness) ==========
+        let currentUser = null;
+        let addVideoStream = null;
+        let addDetectionTimer = null;
+        let currentLandmarkVector = null;
+        let currentHandedness = null;   // store handedness of the detected hand
+
+        const authScreen = document.getElementById('authScreen');
+        const roleSelectionDiv = document.getElementById('roleSelection');
+        const authUserSpan = document.getElementById('authUser');
+        const addSignPage = document.getElementById('addSignPage');
+        const navbar = document.querySelector('.navbar');
+
+        function setLoggedInUI(loggedIn) {
+            if (loggedIn) {
+                document.body.classList.add('logged-in');
+                navbar.style.display = 'flex';
+            } else {
+                document.body.classList.remove('logged-in');
+                navbar.style.display = 'none';
+            }
+        }
+
+        async function apiPost(url, body) {
+            const res = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body)
+            });
+            return res.json();
+        }
+        async function apiGet(url) {
+            const res = await fetch(url);
+            return res.json();
+        }
+
+        async function checkAuth() {
+            const data = await apiGet('/api/me');
+            if (data.user) {
+                currentUser = data.user;
+                authUserSpan.textContent = `👤 ${currentUser.username}`;
+                authScreen.style.display = 'none';
+                roleSelectionDiv.style.display = 'block';
+                setLoggedInUI(true);
+                await loadSavedSignsForAddPage();
+            } else {
+                authScreen.style.display = 'block';
+                roleSelectionDiv.style.display = 'none';
+                setLoggedInUI(false);
+                stopLiveSpeech();
+                stopStudentCamera();
+                stopAddCamera();
+            }
+        }
+
+        document.getElementById('doLoginBtn').onclick = async () => {
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+            const res = await apiPost('/api/login', { username, password });
+            if (res.success) checkAuth();
+            else document.getElementById('authMessage').innerText = res.error || 'Login failed';
+        };
+        document.getElementById('doSignupBtn').onclick = async () => {
+            const username = document.getElementById('signupUsername').value;
+            const password = document.getElementById('signupPassword').value;
+            const res = await apiPost('/api/signup', { username, password });
+            if (res.success) checkAuth();
+            else document.getElementById('authMessage').innerText = res.error || 'Signup failed';
+        };
+        document.getElementById('showSignupBtn').onclick = () => {
+            document.getElementById('loginForm').style.display = 'none';
+            document.getElementById('signupForm').style.display = 'block';
+        };
+        document.getElementById('showLoginBtn').onclick = () => {
+            document.getElementById('signupForm').style.display = 'none';
+            document.getElementById('loginForm').style.display = 'block';
+        };
+
+        async function logout() {
+            await apiPost('/api/logout', {});
+            currentUser = null;
+            stopLiveSpeech();
+            stopStudentCamera();
+            stopAddCamera();
+            document.querySelectorAll('.mode-container').forEach(m => m.classList.remove('active'));
+            authScreen.style.display = 'block';
+            roleSelectionDiv.style.display = 'none';
+            addSignPage.classList.remove('active');
+            currentMode = null;
+            document.getElementById('outputText').innerHTML = "Detected sign will appear here";
+            document.getElementById('letterBuffer').innerHTML = "";
+            document.getElementById('detectedGesture').innerHTML = "Show a sign to camera";
+            setLoggedInUI(false);
+        }
+
+        document.getElementById('logoutNavLink').onclick = (e) => {
+            e.preventDefault();
+            logout();
+        };
+
+        async function startAddCamera() {
+            if (addVideoStream) return;
+            try {
+                let constraints = { video: { facingMode: "user" } };
+                try {
+                    addVideoStream = await navigator.mediaDevices.getUserMedia(constraints);
+                } catch (e) {
+                    constraints = { video: true };
+                    addVideoStream = await navigator.mediaDevices.getUserMedia(constraints);
+                }
+                const video = document.getElementById('addVideo');
+                video.srcObject = addVideoStream;
+                await video.play();
+                document.getElementById('startAddCameraBtn').style.display = 'none';
+                document.getElementById('stopAddCameraBtn').style.display = 'block';
+                
+                const waitForVideo = setInterval(() => {
+                    if (video.videoWidth > 0 && video.videoHeight > 0) {
+                        clearInterval(waitForVideo);
+                        if (addDetectionTimer) clearInterval(addDetectionTimer);
+                        addDetectionTimer = setInterval(captureForAddSign, 200);
+                    }
+                }, 100);
+            } catch(e) { 
+                alert("Camera error: " + e.message);
+                console.error(e);
+            }
+        }
+
+        function stopAddCamera() {
+            if (addDetectionTimer) { clearInterval(addDetectionTimer); addDetectionTimer = null; }
+            if (addVideoStream) {
+                addVideoStream.getTracks().forEach(t => t.stop());
+                addVideoStream = null;
+            }
+            document.getElementById('startAddCameraBtn').style.display = 'block';
+            document.getElementById('stopAddCameraBtn').style.display = 'none';
+            const debugCanvas = document.getElementById('addDebugCanvas');
+            const ctx = debugCanvas.getContext('2d');
+            ctx.clearRect(0, 0, debugCanvas.width, debugCanvas.height);
+            currentLandmarkVector = null;
+            currentHandedness = null;
+            const statusDiv = document.getElementById('addDetectionStatus');
+            if (statusDiv) statusDiv.innerHTML = "Camera stopped.";
+        }
+
+        async function captureForAddSign() {
+            const video = document.getElementById('addVideo');
+            if (!video.videoWidth || !video.videoHeight) return;
+            const threshold = parseFloat(document.getElementById('addConfidenceSlider')?.value || 0.7);
+            const addConfSpan = document.getElementById('addConfidenceValue');
+            if (addConfSpan) addConfSpan.textContent = threshold;
+            
+            const canvas = document.createElement('canvas');
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            const ctx = canvas.getContext('2d');
+            ctx.translate(canvas.width, 0);
+            ctx.scale(-1, 1);
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            ctx.setTransform(1, 0, 0, 1, 0, 0);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+            
+            try {
+                const res = await fetch('/detect-sign', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ image: dataUrl, confidence_threshold: threshold })
+                });
+                const data = await res.json();
+                const statusDiv = document.getElementById('addDetectionStatus');
+                
+                if (data.success && data.landmark_vector) {
+                    const confPercent = Math.round((data.confidence || 0) * 100);
+                    currentLandmarkVector = data.landmark_vector;
+                    currentHandedness = data.handedness || "Left";  // from backend
+                    if (data.gesture) {
+                        statusDiv.innerHTML = `✅ Hand detected (${currentHandedness}): ${data.gesture} (${confPercent}%) – ready to save.`;
+                    } else {
+                        statusDiv.innerHTML = `✅ Hand detected (${currentHandedness}) – no matching gesture, but vector captured. Ready to save.`;
+                    }
+                    statusDiv.style.color = "#A5D6A5";
+                    if (data.landmarks) {
+                        const debugCanvas = document.getElementById('addDebugCanvas');
+                        drawLandmarks(debugCanvas, data.landmarks, video.videoWidth, video.videoHeight);
+                    }
+                } else {
+                    statusDiv.innerHTML = `❌ No hand detected (threshold ${threshold}) – show a clear sign.`;
+                    statusDiv.style.color = "#E0A5BD";
+                    currentLandmarkVector = null;
+                    currentHandedness = null;
+                    const debugCanvas = document.getElementById('addDebugCanvas');
+                    if (debugCanvas) {
+                        const dctx = debugCanvas.getContext('2d');
+                        dctx.clearRect(0, 0, debugCanvas.width, debugCanvas.height);
+                    }
+                }
+            } catch(e) {
+                console.error("Detection error:", e);
+                const statusDiv = document.getElementById('addDetectionStatus');
+                if (statusDiv) statusDiv.innerHTML = "⚠️ Detection error – check console.";
+            }
+        }
+
+        document.getElementById('saveSignBtn').onclick = async () => {
+            const label = document.getElementById('newSignLabel').value.trim().toLowerCase();
+            if (!label) { alert('Enter a label'); return; }
+            if (!currentLandmarkVector) { alert('No hand detected. Show a clear sign or lower the threshold.'); return; }
+            // Send both vector and handedness
+            const res = await apiPost('/api/signs', { 
+                label, 
+                vector: currentLandmarkVector,
+                handedness: currentHandedness
+            });
+            if (res.success) {
+                document.getElementById('newSignLabel').value = '';
+                // Reset captured vector so user doesn't accidentally save same sign twice
+                currentLandmarkVector = null;
+                currentHandedness = null;
+                await loadSavedSignsForAddPage();
+                alert('Sign saved!');
+            } else {
+                alert(res.error || 'Save failed');
+            }
+        };
+
+        async function loadSavedSignsForAddPage() {
+            if (!currentUser) return;
+            try {
+                const data = await apiGet('/api/signs');
+                if (!data.success) return;
+                const container = document.getElementById('savedSignsList');
+                if (!data.signs.length) {
+                    container.innerHTML = '<p class="placeholder">No signs added yet. Use camera to add.</p>';
+                    return;
+                }
+                container.innerHTML = '';
+                for (const sign of data.signs) {
+                    const div = document.createElement('div');
+                    div.className = 'saved-sign-item';
+                    div.innerHTML = `<span>${sign.label}</span><button class="delete-sign-btn" data-id="${sign.id}">✕</button>`;
+                    div.querySelector('.delete-sign-btn').onclick = async (e) => {
+                        e.stopPropagation();
+                        await fetch(`/api/signs/${sign.id}`, { method: 'DELETE' });
+                        await loadSavedSignsForAddPage();
+                    };
+                    container.appendChild(div);
+                }
+            } catch(e) {
+                console.error("Failed to load signs:", e);
+            }
+        }
+
+        function showRoleSelection() {
+            document.querySelectorAll('.mode-container').forEach(m => m.classList.remove('active'));
+            roleSelectionDiv.style.display = 'block';
+            stopLiveSpeech();
+            stopStudentCamera();
+            stopAddCamera();
+            currentMode = null;
+        }
+
+        document.querySelectorAll("[data-back]").forEach(btn => {
+            btn.addEventListener("click", showRoleSelection);
+        });
+        document.querySelector("[data-back-add]")?.addEventListener("click", () => {
+            addSignPage.classList.remove('active');
+            showRoleSelection();
+        });
+
+        document.querySelectorAll("[data-role]").forEach(btn => {
+            btn.addEventListener("click", (e) => {
+                const role = e.currentTarget.dataset.role;
+                roleSelectionDiv.style.display = 'none';
+                if (role === 'lecturer') {
+                    document.getElementById('lecturerMode').classList.add('active');
+                    currentMode = 'lecturer';
+                } else if (role === 'student') {
+                    document.getElementById('studentMode').classList.add('active');
+                    currentMode = 'student';
+                }
+            });
+        });
+
+        document.getElementById('homeLink').addEventListener('click', (e) => {
+            e.preventDefault();
+            showRoleSelection();
+        });
+        document.getElementById('interpreterLink').addEventListener('click', (e) => {
+            e.preventDefault();
+            showRoleSelection();
+        });
+        document.getElementById('addSignNavLink').addEventListener('click', (e) => {
+            e.preventDefault();
+            roleSelectionDiv.style.display = 'none';
+            document.querySelectorAll('.mode-container').forEach(m => m.classList.remove('active'));
+            addSignPage.classList.add('active');
+            startAddCamera();
+            loadSavedSignsForAddPage();
+        });
+
+        startSpeechBtn.onclick = startLiveSpeech;
+        stopSpeechBtn.onclick = stopLiveSpeech;
+        clearTranscriptBtn.onclick = clearTranscript;
+
+        document.getElementById('startCameraBtn').onclick = startStudentCamera;
+        document.getElementById('stopCameraBtn').onclick = stopStudentCamera;
+        document.getElementById('speakOutputBtn').onclick = () => {
+            const text = document.getElementById('outputText').innerText;
+            if (text && text !== "Detected sign will appear here") textToSpeechStudent(text);
+        };
+
+        document.getElementById('startAddCameraBtn').onclick = startAddCamera;
+        document.getElementById('stopAddCameraBtn').onclick = stopAddCamera;
+
+        checkAuth();
+    </script>
+</body>
+</html>
